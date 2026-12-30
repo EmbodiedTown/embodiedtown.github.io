@@ -66,7 +66,7 @@
         },key,data.subarray(12));
       }
 
-      const bytes = await openFile('town','11adf31bac6cc1e0cfa49847b55796c518690e8df216aef72c807d519e8b72a6.bin');
+      const bytes = await openFile('town','8958a3a5b9f987f09b6269d548bf0b8bd1282dbf6cf01fef05ffa6020def4e80.bin');
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       const site = await new Response(stream).json();
       const media = new Map();
