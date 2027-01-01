@@ -34,6 +34,7 @@
     <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.1" ry="9.3"/><path d="M3 12h18"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
     <symbol id="reel" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.1 15 12l-5 2.9Z" fill="currentColor"/></symbol>
@@ -44,6 +45,7 @@
       <a class="brand" href="#home"><svg aria-hidden="true"><use href="#town"/></svg>Embodied Town</a>
       <nav id="nav" aria-label="Sections"></nav>
       <div class="utilities">
+        <button id="language" type="button" aria-label="切换至中文"><svg aria-hidden="true"><use href="#globe"/></svg><span lang="zh-CN">中文</span></button>
         <button id="menu-toggle" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true"><use href="#menu"/></svg></button>
       </div>
     </div>
@@ -181,7 +183,7 @@
       <a class="text-link" id="footer-cases"></a>
       <a class="text-link" id="footer-download"  hidden></a>
       <a href="#home" class="text-link" id="back-top"><span>Back to top</span><svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
-      <a class="text-link" id="contact" href="https://github.com/EmbodiedTown/embodiedtown.github.io/issues" target="_blank" rel="noopener noreferrer">Contact Us<svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+      <a class="text-link" id="contact" href="https://github.com/EmbodiedTown/embodiedtown.github.io/issues" target="_blank" rel="noopener noreferrer"><span>Contact Us</span><svg aria-hidden="true"><use href="#diagonal"/></svg></a>
     </div>
   </footer>
   <dialog id="viewer" aria-labelledby="viewer-title">

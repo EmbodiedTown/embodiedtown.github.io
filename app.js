@@ -9,11 +9,11 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const ids = Object.keys(places);
 const viewer = $('#viewer');
 const flight = $('#flight');
-const english = true;
+let english = new URLSearchParams(location.search).get('lang') !== 'zh';
 let currentPage;
 let fly = !reducedMotion.matches;
-const tr = (_, en) => en;
-const label = pair => pair[1];
+const tr = (zh, en) => english ? en : zh;
+const label = pair => pair[Number(english)];
 const placeName = id => label(places[id].name);
 
 // The portable copy stores files in inert script nodes. Decode each only when requested.
@@ -262,6 +262,14 @@ reducedMotion.onchange = () => {
 };
 
 function hero() {
+  $('.kicker').textContent = tr('具身智能　/　多机器人协作', 'Embodied AI \u00a0 / \u00a0 Multi-Robot Collaboration');
+  $('#title').innerHTML = tr('具身小镇 <em>Embodied Town</em>', 'Embodied <em>Town</em>');
+  $('#intro').innerHTML = tr('从咖啡店的双人搬运，到医院走廊的相互让行。<br>当机器人共享一座小镇，它们如何协作？',
+    'From carrying a crate to making room for a hospital bed, how do robots work together in shared spaces?');
+  $('#tour span').textContent = tr('观看导览', 'Watch tour');
+  $('.hero-actions a span').textContent = tr('探索八个环境', 'Explore eight settings');
+  $('#aerial-label').textContent = tr('小镇航拍', 'Aerial view');
+  $('#explore span').textContent = tr('探索小镇', 'Explore town');
   pins.innerHTML = ['street', 'cafe', 'hospital'].map(id =>
     `<a href="#scenes/${id}"><span>${placeName(id)}${icon('diagonal')}</span></a>`).join('');
   updateFlight();
@@ -269,39 +277,42 @@ function hero() {
 
 const chapters = {
   episodes: {
-    nav: ['场景回放','Episodes'], tag: 'RoboTown / Episode replay',
+    nav: ['场景回放','Episodes'], tag: ['具身小镇 / 场景回放','RoboTown / Episode replay'],
     title: ['场景回放','Episode replay'], lead: ['','']
   },
   'case-library': {
-    nav: ['案例清单', 'Case list'], tag: 'RoboTown / Case guide',
+    nav: ['案例清单', 'Case list'], tag: ['具身小镇 / 案例指南','RoboTown / Case guide'],
     title: ['具身智能案例清单', 'Embodied intelligence cases'],
     lead: ['从识别物品、协商让路到照顾行动不便的人，按能力领域浏览小镇里的案例。点击缩略图可查看仿真回放或问讯原图。', 'From identifying objects to negotiating passage and supporting people with limited mobility, explore cases by capability. Select a thumbnail for a replay or intake images.']
   },
   framework: {
-    nav: ['智能图谱', 'Framework'], tag: 'RoboTown · A taxonomy of intelligence',
+    nav: ['智能图谱', 'Framework'], tag: ['具身小镇 · 智能分类','RoboTown · A taxonomy of intelligence'],
     title: ['从一台机器人，到一座小镇', 'From one robot to a town'],
     lead: ['两台机器人怎样一起行动？点开「协作分工」，看看咖啡店抬箱、公园试转器械和街道撤栏里的同一个问题。',
       'How do robots act together? Open Cooperation to compare lifting a crate, testing park equipment and reopening a street.']
   },
   scenes: {
-    nav: ['场景与任务', 'Scenes & tasks'], tag: 'RoboTown / Simulation benchmark',
+    nav: ['场景与任务', 'Scenes & tasks'], tag: ['具身小镇 / 仿真基准','RoboTown / Simulation benchmark'],
     title: ['八个场景，35 项任务', 'Eight settings, 35 tasks']
   }
 };
 
 let copyReset;
+function resetCopyLabel() {
+  $('#copy-bib span').textContent = tr('复制 BibTeX', 'Copy BibTeX');
+}
 $('#copy-bib').onclick = async () => {
   const code = $('#bibtex');
   const status = $('#copy-bib span');
   clearTimeout(copyReset);
   try {
     await navigator.clipboard.writeText(code.textContent);
-    status.textContent = 'Copied';
+    status.textContent = tr('已复制', 'Copied');
   } catch {
     window.getSelection().selectAllChildren(code);
-    status.textContent = 'Selected · Copy manually';
+    status.textContent = tr('已选中，请手动复制', 'Selected · Copy manually');
   }
-  copyReset = setTimeout(() => { status.textContent = 'Copy BibTeX'; }, 2400);
+  copyReset = setTimeout(resetCopyLabel, 2400);
 };
 
 function menu(open) {
@@ -319,7 +330,7 @@ const hosted = document.body.hasAttribute('data-pages') || !!document.body.datas
 function pageLink(target) {
   const landing = homeSections.includes(target.split('/')[0]);
   const path = hosted && landing === onCasesFile ?
-    (landing ? './' : 'cases.html') : '';
+    (landing ? './' : 'cases.html') + tr('?lang=zh', '') : '';
   return `${path}#${target}`;
 }
 
@@ -353,13 +364,18 @@ function render(force = false) {
     for (const section of all('main > section')) section.hidden = !visible.includes(section.id);
     document.body.classList.toggle('detail-page',!home);
   }
-  document.title = home ? 'Embodied Town · Multi-Robot Collaboration' :
+  document.documentElement.lang = tr('zh-CN', 'en');
+  document.title = home ? tr('具身小镇 · Embodied Town', 'Embodied Town · Multi-Robot Collaboration') :
     `${label(chapters[next].nav)} · Embodied Town`;
+  $('#language span').textContent = tr('EN', '中文');
+  $('#language span').lang = tr('en', 'zh-CN');
+  $('#language').setAttribute('aria-label', tr('Switch to English', '切换至中文'));
+  $('#nav').setAttribute('aria-label', tr('章节', 'Sections'));
   const order = home ? ['scenes','framework'] : detailSections;
   $('#nav').innerHTML = order.map((id, i) => {
     const item = chapters[id];
     $(`#${id} .heading`).innerHTML = `
-      <div><div class="index">${number(i+1)}<i></i>${item.tag}</div>
+      <div><div class="index">${number(i+1)}<i></i>${label(item.tag)}</div>
         <h2 id="${id}-title">${label(item.title)}</h2></div>
       ${id === 'scenes' ? '<div id="scene-tabs" class="site-tabs" role="group" aria-labelledby="scenes-title"></div>' : `<p>${label(item.lead)}</p>`}`;
     return `<a data-section="${id}" href="${pageLink(id)}">${label(item.nav)}</a>`;
@@ -374,7 +390,10 @@ function render(force = false) {
     $('#footer-download').hidden = false;
     $('#footer-download').textContent = tr('下载离线版','Offline HTML');
   }
-  $('#dismiss').setAttribute('aria-label', 'Close');
+  $('#dismiss').setAttribute('aria-label', tr('关闭', 'Close'));
+  $('#contact span').textContent = tr('联系我们', 'Contact Us');
+  $('#back-top span').textContent = tr('回到顶部', 'Back to top');
+  resetCopyLabel();
   $('#back-top').href = home ? '#home' : location.hash || '#case-library';
   $('#back-top').onclick = e => { e.preventDefault(); window.scrollTo({top:0}); };
   menu(false);
@@ -386,7 +405,7 @@ function render(force = false) {
   if (home && (changed || force || hash === 'scenes')) {
     showScene(hash === 'scenes' ? key : galleryPlace);
   }
-  if (home && hash === 'framework' && key !== undefined && readings[Number(key)]) {
+  if (!force && home && hash === 'framework' && key !== undefined && readings[Number(key)]) {
     const select = $('#case-select');
     select.value = key;
     select.onchange();
@@ -404,6 +423,23 @@ function render(force = false) {
   trackPage();
 }
 
+$('#language').onclick = () => {
+  const top = $('#header').getBoundingClientRect().bottom + 40;
+  const anchor = all('main > section, .case-domain, .field-group, .case-entry')
+    .findLast(el => el.getClientRects().length && el.getBoundingClientRect().top <= top);
+  const offset = anchor?.getBoundingClientRect().top;
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  english = !english;
+  if (hosted) {
+    const url = new URL(location.href);
+    if (english) url.searchParams.delete('lang');
+    else url.searchParams.set('lang', 'zh');
+    history.replaceState(history.state, '', url);
+  }
+  render(true);
+  if (atBottom) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+  else if (anchor) window.scrollBy({top:document.getElementById(anchor.id).getBoundingClientRect().top-offset,behavior:'instant'});
+};
 $('#menu-toggle').onclick = () => menu(!$('#header').classList.contains('open'));
 document.addEventListener('click', e => {
   if (!e.target.closest('#menu-toggle') && $('#header').classList.contains('open')) menu(false);

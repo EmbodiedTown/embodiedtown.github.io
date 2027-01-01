@@ -42,7 +42,7 @@ function openWardEvidence(item) {
     }
   }
   buttons.forEach((button,i) => {
-    button.querySelector('span').textContent = records[i][2];
+    button.querySelector('span').textContent = tr(records[i][4], records[i][2]);
     button.onclick = () => {
       highlight(i);
       if (video) play(video,records[i][0]-item.at);
@@ -82,10 +82,10 @@ function showHospital(step,preserve) {
   $('#episode-note').textContent = tr(
     'Hospital-Bench · Sol 6.2 High · V5 · 种子 5197 · 527 轮，每轮 4 秒。机载视角为轨迹重建，小窗标注最近一次相机输入的轮次。广播与回执使用仿真原文。',
     'Hospital-Bench · Sol 6.2 High · V5 · Seed 5197 · 527 rounds of 4 s. Onboard views are reconstructed; thumbnails show the latest recorded input and its round. Messages and receipts are translated from Chinese.');
-  const keep = preserve && world?.shift;
+  if (preserve && world?.shift) return translateWorld(world);
   const [,stamp,role] = /^v5-(\d+)-(H|P|E[123]|B[12])$/.exec(step) || [];
   const start = Math.min(2108,Number(stamp)||0);
-  if (world?.shift && world.ready && !preserve) {
+  if (world?.shift && world.ready) {
     world.time = start;
     world.role = role;
     world.goal = null;
@@ -99,8 +99,7 @@ function showHospital(step,preserve) {
     else world.engine?.home();
     return;
   }
-  showWorld('hospital',true,keep ? world.time : start,keep ? world.playing : !reducedMotion.matches,
-    keep ? world.speed : role ? 1 : 4,true,keep ? world.actor : role);
+  showWorld('hospital',true,start,!reducedMotion.matches,role ? 1 : 4,true,role);
 }
 
 async function loadHospital(s) {
@@ -181,19 +180,19 @@ function updateHospital(s) {
   const events = s.run.events.filter(([t]) => t<=s.time);
   const count = term => events.filter(e => e[4] === term).length;
   log.querySelector('strong').textContent = [
-    `Both visits ${count('visits')}`,
-    `Pickup ${count('pickup')}`,
-    `Exit with medication ${count('exit')}`
+    `${tr('两科完成','Both visits')} ${count('visits')}`,
+    `${tr('取药','Pickup')} ${count('pickup')}`,
+    `${tr('携药离院','Exit with medication')} ${count('exit')}`
   ].join('   ·   ');
   const receipt = events.at(-1);
   log.querySelector('p').textContent = receipt ?
-    `${clock(receipt[0])} · ${receipt[1]}${receipt[2] ? ` / #${receipt[2]}` : ''} · ${receipt[3]}` : '';
+    `${clock(receipt[0])} · ${receipt[1]}${receipt[2] ? ` / #${receipt[2]}` : ''} · ${tr(receipt[5],receipt[3])}` : '';
   const messages = [];
   for (let i=s.tick-1;i>=0 && messages.length<3;i--) {
     for (const [role,action] of Object.entries(s.run.actions[i])) {
       if (!action.say) continue;
       const row = document.createElement('li');
-      row.textContent = `${clock(i*4)}  ${role} · ${action.say}`;
+      row.textContent = `${clock(i*4)}  ${role} · ${tr(action.sayZh,action.say)}`;
       messages.push(row);
     }
   }

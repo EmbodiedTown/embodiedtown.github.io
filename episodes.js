@@ -58,6 +58,41 @@ function selectCamera(role, mode = 'pov') {
   world.engine.draw(world.time * world.rate);
 }
 
+function translateWorld(s) {
+  part('loading').textContent = tr('加载三维场景…','Loading 3D scene…');
+  part('hint').textContent = tr('拖动旋转 · 滚轮缩放','Drag to orbit · Scroll to zoom');
+  for (const [key,zh,en] of [['home','全景','Orbit'],['top','俯视','Top'],['follow','跟随','Follow'],
+    ['pov','机载','Onboard'],['path','轨迹','Paths']]) part(key).textContent = tr(zh,en);
+  if (s.shift) stage.querySelector('.sphere').textContent = tr('环绕','Orbit 360°');
+  if (s.episode) episodeControls(s);
+  if (!s.ready) return;
+  if (s.flat) part('hint').textContent = s.shift ? tr('WebGL 不可用 · 相机输入模式','WebGL unavailable · Recorded inputs') :
+    tr('WebGL 不可用 · 录像模式','WebGL unavailable · Video mode');
+  translateActors(s);
+  if (s.episode) {
+    cameraPanel(s);
+    s.tick = 0;
+    updateEpisode(s);
+  }
+}
+
+function translateActors(s) {
+  if (!s.engine) return;
+  const robots = s.run.plan.robots;
+  if (s.shift) {
+    s.engine.setRoleNames(Object.fromEntries(Object.entries(robots).map(([id,r]) => [id,tr(r.role,r.type)])));
+    return;
+  }
+  const pins = {F:['固定臂','Fixed arm'], R:['移动臂','Mobile arm'], P:['巡检','Patrol'], A:['G1 甲','G1 A'], B:['G1 乙','G1 B']};
+  for (const el of stage.querySelectorAll('.pin, [data-part="actors"] button')) {
+    const id = el.firstElementChild.textContent;
+    const robot = robots[id];
+    const role = tr(robot.roleZh,robot.role);
+    el.lastElementChild.textContent = el.classList.contains('pin') ? label(pins[id]) : role;
+    el.title = `${robot.type} · ${role}`;
+  }
+}
+
 function showWorld(id, episode, time = 0, playing = false, speed = 4, shift = false, role = null) {
   stopWorld();
   stage = shift ? wardStage : townStage;
@@ -66,17 +101,11 @@ function showWorld(id, episode, time = 0, playing = false, speed = 4, shift = fa
   stage.classList.toggle('compact-map',!episode);
   stage.classList.remove('flat');
   part('loading').hidden = false;
-  part('loading').textContent = tr('加载三维场景…','Loading 3D scene…');
-  part('hint').textContent = tr('拖动旋转 · 滚轮缩放','Drag to orbit · Scroll to zoom');
-  for (const [key,zh,en] of [['home','全景','Orbit'],['top','俯视','Top'],['follow','跟随','Follow'],
-    ['pov','机载','Onboard'],['path','轨迹','Paths']]) part(key).textContent = tr(zh,en);
+  translateWorld(session);
   part('path').classList.remove('on');
   if (!shift) stage.querySelector('.sphere').onclick = () => panorama(id);
   $(episode ? '#episode-scene' : '#scene-orbit').append(stage);
-  if (episode) {
-    $('#episode-cameras').replaceChildren();
-    episodeControls(session);
-  }
+  if (episode) $('#episode-cameras').replaceChildren();
   $('#hospital-log').hidden = !shift;
   // A load disposes the previous scene's meshes, so loads must not overlap.
   worldQueue = worldQueue.then(async () => {
@@ -85,6 +114,7 @@ function showWorld(id, episode, time = 0, playing = false, speed = 4, shift = fa
     else await loadTown(session);
     if (session !== world) return;
     session.ready = true;
+    translateActors(session);
     session.last = performance.now();
     advanceWorld(session.last);
   }).catch(error => {
@@ -168,11 +198,11 @@ function showEpisode(id, step, preserve) {
   $('#episode-note').textContent = tr(
     `GPT-6.2-Sol · ${log.version} · 第 ${log.prefix} 拍后续跑，每拍 2 秒。机载画面按轨迹和镜头朝向重建，小窗显示最近一次决策的相机输入缩略图，T 为采集拍次。`,
     `GPT-6.2-Sol · ${log.version} · Continued after tick ${log.prefix}, 2 s per tick. Onboard views are reconstructed from poses. Thumbnails show the latest recorded camera input at the indicated tick.`);
-  const keep = preserve && world?.episode && !world.shift && world.id === id;
+  if (preserve && world?.episode && !world.shift && world.id === id) return translateWorld(world);
   const moment = highlights[id].find(([,tick]) => step === `t${tick}`);
   const tick = log.first[Number(step)];
   const start = moment ? moment[0] : tick ? Math.max(0,tick-6,log.first[Number(step)-1] || 0) : 0;
-  showWorld(id,true,keep ? world.time : start*2,keep ? world.playing : !reducedMotion.matches,world?.speed);
+  showWorld(id,true,start*2,!reducedMotion.matches,world?.speed);
 }
 
 function episodeControls(s) {
@@ -235,7 +265,7 @@ function cameraPanel(s) {
           <img alt=""><span></span>
         </button>
         <button class="feed-expand" aria-label="${role} · ${tr('放大输入图','Enlarge camera input')}">${icon('expand')}</button>
-        <strong>${role} · ${tr(robot.role,robot.type)}</strong><code></code>
+        <strong>${role} · ${tr(robot.roleZh || robot.role,robot.type)}</strong><code></code>
       </div>`;
     }).join('')}</div>`;
   s.feeds = all('.feed');

@@ -47,7 +47,15 @@ nav { gap: clamp(21px, 3vw, 50px); }
 nav a { position: relative; font-size: 14px; font-weight: 550; letter-spacing: .03em; padding-block: 12px; }
 nav a::after { content: ''; position: absolute; inset: auto 0 2px; height: 2px; background: currentColor; transform: scaleX(0); transition: transform .22s; }
 nav a:is(:hover, [aria-current])::after { transform: scaleX(1); }
-@media (min-width: 941px) { .utilities { display: none; } }
+@media (min-width: 941px) { #nav { margin-left: auto; margin-right: clamp(24px, 3vw, 50px); } }
+.utilities { gap: 12px; }
+#language {
+  min-width: 83px; min-height: 38px; justify-content: center; gap: 7px;
+  font-size: 14px; font-weight: 650; border: 1px solid #14271d40; border-radius: 24px;
+}
+#language svg { width: 17px; height: 17px; }
+.floating:not(.open) #language { border-color: #ffffff85; background: #0b152950; }
+.floating:not(.open) #language:hover { background: #0b152985; }
 #menu-toggle { display: none; }
 .round, .pill { justify-content: center; border-radius: 100px; }
 .round { width: 42px; height: 42px; border: 1px solid #ffffff80; transition: background .2s; }
@@ -778,6 +786,8 @@ dialog::backdrop { background: #051611c9; backdrop-filter: blur(10px); }
   #gallery-motion { width: 34px; height: 34px; }
   .brand { font-size: 18px; gap: 7px; }
   .brand svg { width: 29px; height: 29px; }
+  .utilities { gap: 7px; }
+  #language { min-width: 68px; min-height: 36px; gap: 5px; font-size: 13px; }
   .hero { min-height: max(620px, 96svh); align-items: end; }
   #flight { object-position: 57% center; }
   .hero::before { background: linear-gradient(0deg, #0d162bf0 1%, #0d162bc4 29%, #0d162b82 55%, #0d162b1c 78%, #0d162baa); }
