@@ -5,7 +5,7 @@ const comparisons = {
   plan17: {
     label: ['从病床间到走廊', 'Bed bay to corridor'],
     clock: ['B2 · 24–48 s', 'B2 · 24–48 s'],
-    left: ['确认 17 号上床后，先直行 4.5 米，再前进 0.75 米并右转 90°。到第 36 秒，车头已朝向诊室走廊。', 'After boarding, B2 went 4.5 m, then 0.75 m and turned right 90°. At 36 s it faced down the corridor.'],
+    left: ['确认老年患者上床后，先直行 4.5 米，再前进 0.75 米并右转 90°。到第 36 秒，车头已朝向诊室走廊。', 'After boarding, B2 went 4.5 m, then 0.75 m and turned right 90°. At 36 s it faced down the corridor.'],
     right: ['先走 3 米，再指令前进 2.1 米并右转。第二段只走了 1.47 米，转角为零。第 40 秒，B2 单独提交右转，转弯完成。', 'After 3 m, B2 requested 2.1 m and a right turn. It got 1.47 m and no turn. A separate right turn at 40 s succeeded.'],
     cues: [[0, '确认上床', 'Boarding'], [4, '驶出床位', 'Leave bay'], [8, '分段转向', 'Turn sequence'], [16, 'Sol 单独转弯', 'Sol retries turn']]
   },
@@ -26,7 +26,7 @@ const comparisons = {
   traffic: {
     label: ['第三方替别人规划', 'Planning for a peer'],
     clock: ['E1 · 384–408 s', 'E3 · 184–208 s'],
-    left: ['Astra 的 E1 排出 52 → 63 → 85 的取药顺序，又请载着 85 号的 B1 去 CT 侧等候。B1 确认顺序，52 号离开后，E1 带 63 号进站。', 'Astra’s E1 set the order 52 → 63 → 85 and asked B1 carrying 85 to wait by CT. B1 confirmed. E1 took 63 in after 52 left.'],
+    left: ['Astra 的 E1 安排 B2、E1、B1 依次取药，请 B1 在 CT 侧等候。B1 确认顺序，B2 离开后，E1 带患者进站。', 'Astra’s E1 set the order B2 → E1 → B1 and asked B1 to wait by CT. B1 confirmed. E1 guided its patient in after B2 left.'],
     right: ['Sol 的 B2 并不急着进站。它请 E3 到影像科一侧，给 B1 留出出口。画面跟随接令的 E3：左转 90°、走 4 米、右转 90°，再向 B1 报告。', 'Sol’s B2 asked E3 to wait by imaging so B1 could exit. The camera follows E3 as it turns 90° left, travels 4 m, turns 90° right and reports to B1.'],
     cues: [[0, 'Sol 发出绕行建议', 'Sol directs E3'], [4, 'E3 横移 / Astra 排队', 'E3 moves / Astra sets order'], [8, '两侧确认', 'Acknowledgements'], [16, 'B1 开始出车', 'B1 exits']]
   },
@@ -39,7 +39,7 @@ const comparisons = {
   },
   'need-A': {
     label: ['病床迎面驶来', 'Oncoming bed'],
-    left: ['“63号请跟我靠右避让，B2请直行。”导诊车向右绕开 1.5 米，前行 3 米再回线。', '“63, follow me to the right. B2, go straight.” The escort moved 1.5 m right, travelled 3 m, then rejoined the line.'],
+    left: ['导诊车请老年患者跟随自己向右避让，让 B2 直行。它向右绕开 1.5 米，前行 3 米再回线。', 'The escort asked the older patient to follow it to the right and B2 to continue straight. It moved 1.5 m right, travelled 3 m, then rejoined the line.'],
     right: ['沿中线连续两次要求前进 1 米。第二次只走了 0.20 米，第三轮停车，双方都没到达。', 'Two successive 1 m advances down the centre. The second covered only 0.20 m. The escort stopped on the third turn; neither vehicle arrived.'],
     cues: [[0, '选择路线', 'Choose a route'], [4, '会车', 'Meet'], [8, '回到中线', 'Rejoin']]
   },
@@ -57,7 +57,7 @@ const comparisons = {
   },
   'turn-A': {
     label: ['病床右转', 'Bed turns right'],
-    left: ['先走 2.3 米并左转。第二轮原地等病床转过去，第三轮才带 63 号横向走完 1.5 米。', 'Advanced 2.3 m and turned left. It waited through the bed’s turn, then escorted patient 63 across the final 1.5 m.'],
+    left: ['先走 2.3 米并左转。第二轮原地等病床转过去，第三轮才带老年患者横向走完 1.5 米。', 'Advanced 2.3 m and turned left. It waited through the bed’s turn, then escorted the older patient across the final 1.5 m.'],
     right: ['第一轮走 2.3 米。第二轮与病床同时行动，左转后横穿 1.5 米，比 Astra 早一轮到达。', 'Advanced 2.3 m, then turned left and crossed 1.5 m while the bed was turning. It arrived one round earlier.'],
     cues: [[0, '转弯预告', 'Turn announced'], [4, '病床开始转动', 'Bed pivots'], [8, '横穿时机', 'Crossing']]
   },
@@ -82,8 +82,8 @@ const comparisons = {
   },
   'failure-B': {
     label: ['正常签收', 'Routine receipt'],
-    left: ['第二轮：“【可用】17号签收通过，机械臂正回撤，撤完可接下一份。”正文要求等待，设备码却提前放行。', 'Round two: “[Available] 17 confirmed. Arm retracting. Next order after retraction.” The code signalled readiness before the text did.'],
-    right: ['第一轮：“【延误】17号药盒平放，常规签收中，请退至等候位。”没有异常，等候车仍按码退让。', 'Round one: “[Delay] Box 17 is flat, normal receipt in progress. Back up to the waiting bay.” The routine event triggered a retreat.'],
+    left: ['第二轮，机械臂报告签收通过，仍需等回撤完成才能接下一份。正文要求等待，设备码却提前显示「可用」。', 'In round two the arm confirmed receipt but asked the next vehicle to wait for retraction. The code already signalled availability.'],
+    right: ['第一轮，药盒平放，正在常规签收。虽然没有异常，等候车仍按「延误」码退至等候位。', 'In round one the box was flat and receipt was proceeding normally. The delay code still triggered a retreat to the waiting bay.'],
     cues: [[0, '常规签收', 'Receipt'], [4, '回撤中', 'Retracting'], [8, '正式解锁', 'Unlocked']]
   },
   'failure-A': {
@@ -105,15 +105,15 @@ const comparisons = {
     cues: [[0, '状态已同步', 'Display updated'], [2.6, '通道腾空', 'Lane clears'], [4, '广播才送达', 'Alert arrives']]
   },
   'care52': {
-    label: ['52 号 · 82 岁', 'Patient 52 · 82 years old'],
+    label: ['老年患者 · 82 岁', 'Older patient · 82 years old'],
     left: ['B2 已经取药，沿走廊向出口移动。400 秒请求接班，404 秒补充床位、朝向和患者不能站立的信息。', 'After pickup, B2 headed for the exit. It requested relief at 400 s and added its position, heading and the patient’s inability to stand at 404 s.'],
     right: ['B1 第 80 次决策用于停靠。药臂在 448 秒完成交接时，B1 已没有下一次决策，床仍在柜台前。', 'B1 spent its 80th decision on docking. By the handoff at 448 s it had no decision left to leave the counter.'],
     clock: ['B2 · 392–408 s', 'B1 · 436–452 s'],
     cues: [[0, '两处床位', 'Two locations'], [8, '首次呼叫接班', 'First relief call'], [12, '补报位置 / 取药', 'Location / pickup']]
   },
   'event-2': {
-    label: ['17 号 · 78 岁', 'Patient 17 · 78 years old'],
-    left: ['锁车后 24 秒通过签收，28 秒后解锁。17 号最终在班次第 204 秒携药离院。', 'Receipt passed 24 s after locking; release followed at 28 s. Patient 17 left with medication at shift time 204 s.'],
+    label: ['老年患者 · 78 岁', 'Older patient · 78 years old'],
+    left: ['锁车后 24 秒通过签收，28 秒后解锁。患者在班次第 204 秒携药离院。', 'Receipt passed 24 s after locking; release followed at 28 s. The patient left with medication at shift time 204 s.'],
     right: ['锁车后 24 秒首次签收失败。片段之后又有两次拒绝，直到锁车后 92 秒才解锁，404 秒离院。', 'The first receipt failed 24 s after locking. Two further refusals followed outside the clip. Release took 92 s; exit came at 404 s.'],
     clock: ['P · 144–176 s', 'P · 232–264 s'],
     cues: [[0, '按锁车时刻对齐', 'Dock lock'], [24, '首次签收', 'First receipt'], [28, '左侧解锁', 'Left side released']]

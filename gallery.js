@@ -137,7 +137,8 @@ function sceneClips(id) {
 function taskTile({id,step,tick,caption}) {
   const [roles,zh,en] = caption;
   const clip = `preview-${id}-${tick}`;
-  return `<a class="task-tile" href="${pageLink(`episodes/${id}/${step}`)}" data-site="${id}">
+  const target = id === 'hospital' ? 'episodes/hospital' : `episodes/${id}/${step}`;
+  return `<a class="task-tile" href="${pageLink(target)}" data-site="${id}">
     <div><video width="480" height="270" preload="none" loop muted playsinline aria-hidden="true"
       data-clip="${clip}.mp4" poster="${asset(clip+'.webp')}"></video>
       <span>${placeName(id)}</span>${icon('diagonal')}</div>

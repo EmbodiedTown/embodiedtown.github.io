@@ -1,20 +1,73 @@
 'use strict';
 
-const hospitalLog = {actors:['H','E1','E2','E3','B1','B2','P'],actions:Array(527)};
-const hospitalStops = [
-  [8,'H','17 号问讯','17 · intake'],
+const hospitalActors = ['H','E1','E2','E3','B1','B2','P'];
+const hospitalLogs = {
+  astra: {actors:hospitalActors,actions:Array(283),name:'Astra 6.3 High · V15.2'},
+  v5: {actors:hospitalActors,actions:Array(527),name:'Sol 6.2 High · V5'}
+};
+const astraStops = [
+  [8,'H','老年患者在问讯台登记','Older patient checks in'],
+  [152,'P','药房核验取药凭条','Pharmacy verifies the slip'],
+  [180,'P','机械臂为成年患者交付药品','Arm dispenses medication for an adult patient'],
+  [264,'E1','首位患者携药离院','First patient leaves with medication'],
+  [320,'B2','推床护送老年患者离院','Older patient leaves by bed'],
+  [512,'E3','导诊车与推床在入口会车','Escort meets a bed at the entrance',true],
+  [524,'E3','问讯台协调通行','Reception sets the order',true],
+  [552,'E3','成年患者通过入口','Adult patient clears the entrance'],
+  [744,'B2','推床完成第二次接送','Bed completes a second transfer'],
+  [796,'E1','老年患者步行离院','Older patient walks out'],
+  [1016,'E3','导诊车陪同患儿离院','Escort accompanies a child out'],
+  [1104,'E2','最后一位患者携药离院','Last patient leaves with medication']
+];
+const v5Stops = [
+  [8,'H','老年患者在问讯台登记','Older patient checks in'],
   [200,'B2','两科完成','Both visits'],
   [316,'P','药臂接单','Dispensing starts'],
-  [348,'B2','17 号取药','17 · pickup'],
-  [516,'B2','17 号携药离院','17 · exit'],
-  [544,'P','58 号取药','58 · pickup'],
-  [708,'E2','36 号取药','36 · pickup'],
-  [760,'B1','58 号携药离院','58 · exit'],
-  [832,'E1','24 号取药','24 · pickup'],
-  [1064,'E2','36 号交接被拒','36 · refused'],
-  [1208,'E1','24 号交接被拒','24 · refused']
+  [348,'B2','推床为老年患者取药','Bed collects medication'],
+  [516,'B2','老年患者携药离院','Older patient leaves with medication'],
+  [544,'P','药房完成第二次交接','Second pharmacy handoff'],
+  [708,'E2','导诊车为成年患者取药','Escort collects medication'],
+  [760,'B1','推床再次尝试交接成功','Bed completes handoff on retry'],
+  [832,'E1','药房完成第四次交接','Fourth pharmacy handoff'],
+  [1064,'E2','出口未能确认药盒在篮内','Basket check fails at the exit'],
+  [1208,'E1','另一台导诊车交接受阻','Another escort cannot complete handoff']
 ];
-let shiftRun, shiftRenderer;
+let loadedShift, shiftRenderer;
+
+// Keep internal ticket IDs for tracking; use the RoboVille cast in visitor-facing text.
+const patientGroups = {
+  adult: ['成年患者','adult patient'],
+  senior: ['老年患者','older patient'],
+  child: ['患儿','child']
+};
+const patientTypes = {
+  17:'senior',24:'adult',58:'senior',36:'adult',41:'adult',
+  52:'senior',63:'senior',74:'child',85:'senior',96:'senior'
+};
+function patientName(id) {
+  return label(patientGroups[patientTypes[id]]);
+}
+
+function hospitalText(zh,en) {
+  if (!english) return zh.replace(/(\d+)\s*号(?:患者)?/g, (match,id,offset) => {
+    if (!patientTypes[id]) return match;
+    const rest = zh.slice(offset+match.length);
+    if ((!offset || zh[offset-1]==='。') && /^(您好|请|靠|原地等待|继续跟随)/.test(rest)) {
+      return `对${patientName(id)}：`;
+    }
+    return patientName(id);
+  });
+  // Only translate IDs addressed in the source, never measurements or slip numbers.
+  const text = en.replace(/^Hello, (\d+)\. /, '$1, hello. ');
+  return text.replace(/\b(?:patient )?(\d+)\b(, [a-z])?/gi, (match,id,address,offset) => {
+    if (!patientTypes[id] || !zh.includes(`${id}号`) || text[offset-1]==='.') return match;
+    const name = patientName(id);
+    const start = offset===0 || /[.!?] $/.test(text.slice(0,offset));
+    if (start && address) return `To the ${name}: ${address.at(-1).toUpperCase()}`;
+    if (text[offset+match.length] === ':') return name[0].toUpperCase()+name.slice(1);
+    return (start ? 'The ' : 'the ') + name + (address || '');
+  });
+}
 
 function openWardEvidence(item) {
   const records = wardReceipts[item.key];
@@ -42,7 +95,7 @@ function openWardEvidence(item) {
     }
   }
   buttons.forEach((button,i) => {
-    button.querySelector('span').textContent = tr(records[i][4], records[i][2]);
+    button.querySelector('span').textContent = hospitalText(records[i][4], records[i][2]);
     button.onclick = () => {
       highlight(i);
       if (video) play(video,records[i][0]-item.at);
@@ -64,28 +117,26 @@ function openWardEvidence(item) {
   }
 }
 
-function hospitalSwitch(id,shift) {
-  const bar = $('#hospital-switch');
-  bar.hidden = id !== 'hospital';
-  if (bar.hidden) return;
-  bar.innerHTML = `<a href="#episodes/hospital" ${shift?'aria-current="page"':''}>${tr('整班回放','Full shift')} · Hospital-Bench V5</a>
-    <a href="#episodes/hospital/tasks" ${shift?'':'aria-current="page"'}>${tr('院内任务 · 转运与配送','Town tasks · Transfer & delivery')}</a>
-    ${shift ? `<a href="#episodes/hospital/v5-316-P">${icon('play')}${tr('看药臂交接','Watch pickup')}</a>
-      <a href="#episodes/hospital/v5-504-B2">${icon('play')}${tr('看携药离院','Watch exit')}</a>` : ''}`;
-}
-
 function showHospital(step,preserve) {
-  $('#episodes-title').textContent = tr('从问讯台到携药离院','From intake to the hospital exit');
-  $('#episodes .heading p').textContent = tr(
-    '10 人入院，6 人完成问讯，4 人完成两科并取药。17、58 号携药离院；36、24 号到达出口时，系统判定药盒已脱离篮底。',
-    'Ten arrived, six completed intake and four finished both visits and collected medication. Patients 17 and 58 exited with it. At the exit, the simulator reported that 36 and 24 had lost basket support.');
+  // Only timestamped historical case links open the archived evidence.
+  const shift = step?.startsWith('v5-') ? 'v5' : 'astra';
+  const log = hospitalLogs[shift];
+  const rounds = log.actions.length;
+  const legacy = shift === 'v5';
+  $('#episodes-title').textContent = legacy ? tr('历史案例 · Sol V5','Archived case · Sol V5') :
+    tr('从问讯到携药离院','From check-in to discharge');
+  $('#episodes .heading p').textContent = legacy ? tr(
+    '四位患者完成两科就诊并取药。两位老年患者携药离院，另外两位成年患者在出口未通过药盒核验。',
+    'Four patients completed both visits and collected medication. Two older patients left with their medication. Two adult patients did not pass the basket check at the exit.') :
+    tr('问讯台确认就诊需求，导诊车陪同能步行的患者，推床接送需要卧床的患者。10 位患者均完成两科就诊，从药房取药后离院。',
+       'At check-in, each patient is matched with a walking escort or a robotic bed. All ten patients completed two clinic visits and left with their medication.');
   $('#episode-note').textContent = tr(
-    'Hospital-Bench · Sol 6.2 High · V5 · 种子 5197 · 527 轮，每轮 4 秒。机载视角为轨迹重建，小窗标注最近一次相机输入的轮次。广播与回执使用仿真原文。',
-    'Hospital-Bench · Sol 6.2 High · V5 · Seed 5197 · 527 rounds of 4 s. Onboard views are reconstructed; thumbnails show the latest recorded input and its round. Messages and receipts are translated from Chinese.');
-  if (preserve && world?.shift) return translateWorld(world);
-  const [,stamp,role] = /^v5-(\d+)-(H|P|E[123]|B[12])$/.exec(step) || [];
-  const start = Math.min(2108,Number(stamp)||0);
-  if (world?.shift && world.ready) {
+    `Hospital-Bench · ${log.name} · 种子 5197 · ${rounds} 轮，每轮 4 秒。机载视角为轨迹重建，小窗标注最近一次相机输入的轮次。广播与回执按患者类别展示。`,
+    `Hospital-Bench · ${log.name} · Seed 5197 · ${rounds} rounds of 4 s. Onboard views are reconstructed; thumbnails show the latest recorded input and its round. Translated broadcasts and receipts use patient groups instead of ticket numbers.`);
+  if (preserve && world?.shift === shift) return translateWorld(world);
+  const [,stamp,role] = /^(?:v5|astra)-(\d+)-(H|P|E[123]|B[12])$/.exec(step) || [];
+  const start = Math.min(rounds*4,Number(stamp)||0);
+  if (world?.shift === shift && world.ready) {
     world.time = start;
     world.role = role;
     world.goal = null;
@@ -99,7 +150,7 @@ function showHospital(step,preserve) {
     else world.engine?.home();
     return;
   }
-  showWorld('hospital',true,start,!reducedMotion.matches,role ? 1 : 4,true,role);
+  showWorld('hospital',true,start,!reducedMotion.matches,role ? 1 : 4,shift,role);
 }
 
 async function loadHospital(s) {
@@ -107,18 +158,26 @@ async function loadHospital(s) {
   const orbit = wardStage.querySelector('.sphere');
   orbit.dataset.part = 'orbit';
   orbit.textContent = tr('环绕','Orbit 360°');
-  if (!shiftRun) {
+  if (loadedShift !== s.shift) {
     node('loading').textContent = tr('正在加载全院班次与七路相机…','Loading the hospital shift and seven cameras…');
-    const [run,inputs] = await Promise.all([worldData('v5-run'),worldData('v5-inputs')]);
-    const robots = Object.fromEntries(hospitalLog.actors.map(role => {
+    const [run,inputs,buffer] = await Promise.all([
+      worldData(`${s.shift}-run`),worldData(`${s.shift}-inputs`),worldData(`${s.shift}-motion`,true)
+    ]);
+    if (s !== world) return;
+    if (run.rounds !== s.log.actions.length) throw Error('Incorrect hospital replay length');
+    const robots = Object.fromEntries(s.log.actors.map(role => {
       const [name,type] = {H:['问讯','Reception'],E:['导诊','Escort'],B:['病床','Bed'],P:['药房','Pharmacy']}[role[0]];
       return [role,{role:name,type}];
     }));
-    shiftRun = {...run,inputs,plan:{robots}};
-    hospitalLog.actions = run.actions;
+    const motion = new Int16Array(buffer);
+    const stride = motion.length / (run.rounds*40);
+    for (let i=stride;i<motion.length;i++) motion[i] += motion[i-stride];
+    s.log.run = {...run,inputs,motion,plan:{robots}};
+    s.log.actions = run.actions;
+    if (loadedShift) delete hospitalLogs[loadedShift].run;
+    loadedShift = s.shift;
   }
-  if (s !== world) return;
-  s.run = shiftRun;
+  s.run = s.log.run;
   cameraPanel(s);
   if (!shiftRenderer) {
     if (!node('screen')) {
@@ -126,15 +185,12 @@ async function loadHospital(s) {
       canvas.dataset.part = 'screen';
       node('scene').prepend(canvas);
     }
-    node('loading').textContent = tr('正在还原 35:08 的三维轨迹…','Restoring 35:08 of 3D motion…');
-    const [meshes,buffer] = await Promise.all([worldData('v5-meshes'),worldData('v5-motion',true)]);
+    const duration = clock(s.run.rounds*4);
+    node('loading').textContent = tr(`正在还原 ${duration} 的三维轨迹…`,`Restoring ${duration} of 3D motion…`);
+    const meshes = await worldData('v5-meshes');
     if (s !== world) return;
-    const motion = new Int16Array(buffer);
-    const stride = motion.length / (s.run.rounds*40);
-    for (let i=stride;i<motion.length;i++) motion[i] += motion[i-stride];
-    s.run.motion = motion;
     try {
-      shiftRenderer = await hospitalRenderer({root:wardStage,meshes,run:s.run});
+      shiftRenderer = await hospitalRenderer({root:wardStage,meshes,run:s.run,patientName});
     } catch (error) {
       console.warn('Hospital 3D unavailable',error);
       s.flat = true;
@@ -145,7 +201,7 @@ async function loadHospital(s) {
   if (s !== world) return;
   s.engine = shiftRenderer;
   if (s.engine) {
-    s.engine.resetTrail();
+    s.engine.setShift(s.run);
     s.engine.home();
     s.engine.draw(s.time);
     if (s.role) s.engine.select(s.role,'follow');
@@ -154,13 +210,15 @@ async function loadHospital(s) {
 }
 
 function hospitalChapters(s,goals,seek) {
-  goals.innerHTML = hospitalStops.map(([t,role,zh,en]) =>
-    `<button data-tick="${t/4}" data-role="${role}"><small>${clock(t)}</small>${tr(zh,en)}</button>`).join('');
+  const stops = s.shift === 'astra' ? astraStops : v5Stops;
+  goals.innerHTML = stops.map(([t,role,zh,en,atStart]) =>
+    `<button data-tick="${t/4}" data-role="${role}" ${atStart?'data-start':''}><small>${clock(t)}</small>${tr(zh,en)}</button>`).join('');
   goals.onclick = e => {
     const button = e.target.closest('button');
     if (!button) return;
     const tick = Number(button.dataset.tick);
-    seek(tick*4,tick);
+    // A broadcast starts a round; a handoff receipt closes the preceding round.
+    seek(tick*4,button.hasAttribute('data-start') ? tick+1 : tick);
     s.role = button.dataset.role;
     if (s.engine) {
       s.engine.draw(s.time);
@@ -186,13 +244,13 @@ function updateHospital(s) {
   ].join('   ·   ');
   const receipt = events.at(-1);
   log.querySelector('p').textContent = receipt ?
-    `${clock(receipt[0])} · ${receipt[1]}${receipt[2] ? ` / #${receipt[2]}` : ''} · ${tr(receipt[5],receipt[3])}` : '';
+    `${clock(receipt[0])} · ${receipt[1]} · ${hospitalText(receipt[5],receipt[3])}` : '';
   const messages = [];
   for (let i=s.tick-1;i>=0 && messages.length<3;i--) {
     for (const [role,action] of Object.entries(s.run.actions[i])) {
       if (!action.say) continue;
       const row = document.createElement('li');
-      row.textContent = `${clock(i*4)}  ${role} · ${tr(action.sayZh,action.say)}`;
+      row.textContent = `${clock(i*4)}  ${role} · ${hospitalText(action.sayZh,action.say)}`;
       messages.push(row);
     }
   }

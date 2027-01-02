@@ -97,7 +97,7 @@ function showWorld(id, episode, time = 0, playing = false, speed = 4, shift = fa
   stopWorld();
   stage = shift ? wardStage : townStage;
   const session = world = {id,episode,time,playing,speed,shift,role,ready:false,tick:0,
-    rate:shift ? 1 : 8, seconds:shift ? 4 : 2, log:shift ? hospitalLog : recordings[id]};
+    rate:shift ? 1 : 8, seconds:shift ? 4 : 2, log:shift ? hospitalLogs[shift] : recordings[id]};
   stage.classList.toggle('compact-map',!episode);
   stage.classList.remove('flat');
   part('loading').hidden = false;
@@ -190,9 +190,7 @@ function advanceWorld(now) {
 function showEpisode(id, step, preserve) {
   const site = places[id], log = recordings[id];
   sceneTabs($('#episode-sites'),id,key => { location.hash = `episodes/${key}`; });
-  const shift = id === 'hospital' && (step === undefined || step.startsWith('v5'));
-  hospitalSwitch(id,shift);
-  if (shift) return showHospital(step,preserve);
+  if (id === 'hospital') return showHospital(step,preserve);
   $('#episodes-title').textContent = label(site.mission);
   $('#episodes .heading p').textContent = label(site.intro);
   $('#episode-note').textContent = tr(

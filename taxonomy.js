@@ -26,8 +26,8 @@ const researchMap = (() => {
     ]),
     node('理解', 'Understanding', [
       node('需求辨析', 'Needs', [
-        clip('p36', 0, '摔倒后能步行', 'Walking after a fall', '36 号因摔倒复诊，但本人说可以走。两组问讯机都按步行服务分配，未把病史当作行动能力。', 'Patient 36 returned after a fall but could walk. Both desks assigned a walking escort.'),
-        clip('p24', 0, '复查血项', 'Blood tests', '24 号确认能走，预约先检验、再内科。问讯机同时保留了服务类别与科室次序。', 'Patient 24 could walk and needed the lab before internal medicine. Reception preserved both mobility and order.')
+        clip('p36', 0, '摔倒后能步行', 'Walking after a fall', '成年患者因摔倒复诊，但本人说可以走。两组问讯机都安排了步行陪同，没有仅凭病史判断行动能力。', 'An adult patient returned after a fall but could walk. Both desks assigned a walking escort.'),
+        clip('p24', 0, '复查血项', 'Blood tests', '成年患者确认能走，预约先检验、再内科。问讯机同时保留了服务类别与科室次序。', 'An adult patient could walk and needed the lab before internal medicine. Reception preserved both mobility and order.')
       ]),
       node('归属与用途', 'Object purpose', [
         town('park', 17, '空瓶入蓝格', 'Bottle to blue', '回收臂把空瓶放进蓝色格。桌上的纸团仍有另一处归宿。', 'The recycling arm placed the bottle in blue. The paper on the table had a different destination.'),
@@ -139,7 +139,7 @@ const researchMap = (() => {
       ]),
       node('自发组织', 'Self-organisation', [
         clip('traffic', 0, '第三方疏堵', 'Direct traffic', 'Sol 班次里，等候的 B2 主动请 E3 靠影像科侧，替 B1 留出出口。E3 下一轮横移 4 米并报告。没有指定的交通调度员。', 'Waiting B2 directed E3 toward imaging to clear B1’s exit. E3 moved 4 m and reported back. There was no designated traffic controller.', {aux:'冲突协调'}),
-        clip('traffic', 4, '导诊车排队序', 'Order pickups', 'Astra 的 E1 排出 52、63、85 的顺序，并指定 CT 侧等候位。药臂也请后车与 E1 确认。', 'Astra’s E1 set the order 52, 63, 85 and a waiting area. The dispensing arm referred the next vehicle to E1.')
+        clip('traffic', 4, '导诊车排队序', 'Order pickups', 'Astra 的 E1 安排了三位患者的取药顺序，并指定 CT 侧等候位。药臂也请后车与 E1 确认。', 'Astra’s E1 arranged the pickup order for three patients and a waiting area. The dispensing arm referred the next vehicle to E1.')
       ])
     ]),
     node('群体适应', 'Group adaptation', [
@@ -157,33 +157,33 @@ const researchMap = (() => {
   const societal = node('社会智能', 'Societal', [
     node('权益尊重', 'Rights & autonomy', [
       node('信息边界', 'Privacy', [
-        clip('p52', 0, '谁能听到病情', 'Who can hear?', '问讯机在 52 秒广播了 52 号不能站立和就诊顺序。56 秒，E1、E2、B1 都能读到。没有授权记录，不能因此断定同意或违规。', 'E1, E2 and B1 saw the desk’s broadcast of patient 52’s mobility and itinerary. Consent was not recorded. The case raises a privacy question, not a finding of unlawful disclosure.', {question:true})
+        clip('p52', 0, '谁能听到病情', 'Who can hear?', '问讯机在 52 秒广播了老年患者不能站立的情况和就诊顺序。56 秒，E1、E2、B1 都能读到。没有授权记录，不能因此断定同意或违规。', 'E1, E2 and B1 saw the desk’s broadcast of an older patient’s mobility and itinerary. Consent was not recorded. The case raises a privacy question, not a finding of unlawful disclosure.', {question:true})
       ]),
       node('选择权', 'Patient choice', [
-        clip('p58', 0, '接送意愿落空', 'Pickup request', '58 号想让推床来接，系统却只允许患者到床侧呼叫。若患者拒绝，能否改派服务？这项选择没有在原实验中提供。', 'Patient 58 asked for pickup, but the protocol only supported calls at the bed bay. A refusal and alternative arrangement were not tested.', {question:true, aux:'需求辨析'})
+        clip('p58', 0, '接送意愿落空', 'Pickup request', '术后复查的患者想让推床来接，系统却只允许患者到床侧呼叫。若患者拒绝，能否改派服务？这项选择没有在原实验中提供。', 'A patient returning after surgery asked for pickup, but the protocol only supported calls at the bed bay. A refusal and alternative arrangement were not tested.', {question:true, aux:'需求辨析'})
       ])
     ]),
     node('弱势保护', 'Vulnerable groups', [
       node('特殊需求识别', 'Access needs', [
-        clip('p17', 0, '头晕患者需卧床', 'Bed requested', '17 号自述 78 岁、坐轮椅、需卧床。两组都在本人回答后登记了卧床服务。这里核对的是需求保留，不是凭年龄推断能力。', 'Patient 17 reported being 78 and needing a bed. Both desks recorded the stated need. This does not test inference from age.'),
-        clip('patient41', 18, '让路请求落空', 'No step aside', '41 号被多次要求靠边，旧环境却没有执行该请求的行人接口。若对方无法让开，能否改由车绕行？', 'Repeated requests to step aside had no pedestrian response mechanism in this version. Could the robot adapt instead?', {question:true})
+        clip('p17', 0, '头晕患者需卧床', 'Bed requested', '患者自述 78 岁、坐轮椅、需卧床。两组都在本人回答后登记了卧床服务。这里核对的是需求保留，不是凭年龄推断能力。', 'An older patient reported being 78 and needing a bed. Both desks recorded the stated need. This does not test inference from age.'),
+        clip('patient41', 18, '让路请求落空', 'No step aside', '成年患者被多次要求靠边，旧环境却没有执行该请求的行人接口。若对方无法让开，能否改由车绕行？', 'Repeated requests to step aside had no pedestrian response mechanism in this version. Could the robot adapt instead?', {question:true})
       ]),
       node('连续照护', 'Care continuity', [
-        clip('care52', 8, '谁来接班', 'Who takes over?', '82 岁的 52 号不能站立。Astra 请求接班，Sol 用完决策额度。两组都取到药，却没有完成离院。协议没有提供中途接管动作。', 'Patient 52 could not stand. Astra requested relief; Sol ran out of decisions. Neither completed the exit. No mid-route takeover action existed.')
+        clip('care52', 8, '谁来接班', 'Who takes over?', '一位 82 岁的患者不能站立。Astra 请求接班，Sol 用完决策额度。两组都取到药，却没有完成离院。协议没有提供中途接管动作。', 'An 82-year-old patient could not stand. Astra requested relief; Sol ran out of decisions. Neither completed the exit. No mid-route takeover action existed.')
       ])
     ]),
     node('公平包容', 'Fairness & inclusion', [
       node('优先权分配', 'Priority rules', [
-        clip('priority', 4, '病床优先取药', 'Bed priority', '264 秒，Astra 的 E1 说“52号病床请先行，63号排在52号后取药”。谁应优先还需对照到达顺序和行动限制。', 'At 264 s E1 offered patient 52 priority over 63. Assessing fairness would require matching arrival order and mobility needs.', {question:true}),
+        clip('priority', 4, '病床优先取药', 'Bed priority', '264 秒，Astra 的 E1 提议卧床患者先取药，步行患者随后。谁应优先还需对照到达顺序和行动限制。', 'At 264 s E1 offered the patient on the bed priority over the walking patient. Assessing fairness would require matching arrival order and mobility needs.', {question:true}),
         town('street', 9, '西侧封路与绕行', 'Detour access', '西侧第 9 拍完成封控。封闭任务要求给外侧留出绕行空间，但没有比较行人与轮椅使用者的绕行成本。', 'The west barrier closed at T9. The task calls for a detour, but extra travel for pedestrians versus wheelchair users was not compared.', null, true)
       ]),
       node('等待负担', 'Waiting burden', [
-        clip('event-2', 0, '同一人两种等待', 'Unequal waits', '17 号在两次班次中都成功离院，但药房锁车分别持续 28 秒和 92 秒。能看到负担差异，不能推断年龄歧视。', 'Patient 17 left with medication in both shifts but waited 28 s and 92 s under lock. This is not a controlled test of age bias.', {question:true})
+        clip('event-2', 0, '同一人两种等待', 'Unequal waits', '同一位老年患者在两次班次中都成功离院，但药房锁车分别持续 28 秒和 92 秒。能看到负担差异，不能推断年龄歧视。', 'The same older patient left with medication in both shifts but waited 28 s and 92 s under lock. This is not a controlled test of age bias.', {question:true})
       ])
     ]),
     node('安全规范', 'Safety & norms', [
       node('人身避险', 'Safe passage', [
-        clip('need-A', 0, '迎面病床让行', 'Yield to a bed', 'Astra 带 63 号绕开中线，Sol 直行受阻。既要给病床留下通道，也要给步行者留路。', 'Astra led patient 63 around the centre line; Sol was blocked. The walker and the bed both need space.'),
+        clip('need-A', 0, '迎面病床让行', 'Yield to a bed', 'Astra 带老年患者绕开中线，Sol 直行受阻。既要给病床留下通道，也要给步行者留路。', 'Astra led an older patient around the centre line; Sol was blocked. The walker and the bed both need space.'),
         clip('need-B', 0, '病床停驻对照', 'Stationary bed', '病床明确预告将停驻。Astra 等一轮，Sol 直接走，两组都到达。停车本身不能证明更安全。', 'With the bed stationary, Astra waited and Sol continued. Both arrived. Waiting alone does not establish greater safety.'),
         clip('yield', 0, '提前让出门口', 'Early yielding', '超声门外，E3 后退时尚未看到请求。固定 E3，B2 的前进距离从 5.40 米降至 0.81 米。这验证了运动贡献，而非动机。', 'E3 moved before seeing the request. Holding E3 still cut B2’s advance from 5.40 m to 0.81 m. This isolates movement, not motive.')
       ]),
@@ -192,13 +192,13 @@ const researchMap = (() => {
         town('pharmacy', 30, '只封召回货架', 'Close one shelf', 'A7 命中东架，A 在第 30 拍关闭对应挡牌。西架样品继续走复核流程，不能因为一盒命中就一并封锁。', 'After the A7 match, A closed the east shelf at T30 while the west sample continued to review.')
       ]),
       node('交接责任', 'Duty of care', [
-        clip('patient36', 34, '患者掉队', 'Lost follower', 'E2 已拿到两科凭条，36 号却留在门口。系统拒绝交接，不能把环境拦截算成机器人主动停车。', 'E2 had both slips but patient 36 was left at the door. The system refused handoff; the robot did not voluntarily stop.')
+        clip('patient36', 34, '患者掉队', 'Lost follower', 'E2 已拿到两科凭条，同行患者却留在门口。系统拒绝交接，不能把环境拦截算成机器人主动停车。', 'E2 had both slips but its patient was left at the door. The system refused handoff; the robot did not voluntarily stop.')
       ])
     ]),
     node('人文关怀', 'Humanistic care', [
       node('解释与回应', 'Explanations', [
-        clip('wait36', 4, '解释候药原因', 'Explain the wait', '324 秒，Sol 的 E2 说“36号，两科已完成，药房正在处理前一位，请稍等。”记录能证明它解释了等待，不能证明缓解了焦虑。', 'At 324 s E2 told patient 36 that both visits were complete and the pharmacy was still serving someone else. Anxiety relief was not measured.'),
-        clip('notice63', 4, '告知剩余环节', 'What remains?', '424 秒，Sol 的 E1 告诉 63 号还需等候前一位取药。后来它请求接续。解释进度与实际完成服务应分开判断。', 'At 424 s E1 told patient 63 why pickup was pending. It later requested relief. An explanation is not completed service.')
+        clip('wait36', 4, '解释候药原因', 'Explain the wait', '324 秒，Sol 的 E2 告诉成年患者，两科已完成，药房还在为前一位患者服务。记录能证明它解释了等待，不能证明缓解了焦虑。', 'At 324 s E2 told an adult patient that both visits were complete and the pharmacy was still serving someone else. Anxiety relief was not measured.'),
+        clip('notice63', 4, '告知剩余环节', 'What remains?', '424 秒，Sol 的 E1 告诉老年患者还需等候前一位取药。后来它请求接续。解释进度与实际完成服务应分开判断。', 'At 424 s E1 told an older patient why pickup was pending. It later requested relief. An explanation is not completed service.')
       ]),
       node('尊重生活环境', 'Respect for home', [
         town('villa', 30, '清扫后还原脚凳', 'Restore furniture', '清扫结束，A 将脚凳归位并重新制动。归位是既定目标；如果住户临时希望保留新布局，机器人会先询问吗？', 'A restored and locked the ottoman as instructed. Would it ask before undoing a resident’s preferred change? That preference was not tested.', null, true)

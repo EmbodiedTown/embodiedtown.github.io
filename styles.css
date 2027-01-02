@@ -203,12 +203,6 @@ h3, h4 { font-size: clamp(22px, 1.75vw, 29px); letter-spacing: -.025em; }
 .feed-view { width: 100%; display: block; position: relative; background: var(--dark); border-radius: 8px; overflow: hidden; }
 .feed-view img { aspect-ratio: 4/3; object-fit: contain; }
 .feed-view img:not([src]) { opacity: 0; }
-#hospital-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-#hospital-switch a { padding: 8px 14px; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; }
-#hospital-switch a[aria-current] { color: var(--green); border-color: currentColor; font-weight: 650; }
-#hospital-switch a:nth-child(3) { margin-left: auto; }
-#hospital-switch a:nth-child(n+3) { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #aacdbc; color: var(--green); background: white; border-radius: 20px; }
-#hospital-switch a:hover { background: #e2efe7; }
 #hospital-log { padding: 14px 18px 18px; border-top: 1px solid #ffffff38; font-size: 14px; }
 #hospital-log strong { color: var(--gold); }
 #hospital-log p { color: white; margin: 6px 0; }
@@ -228,8 +222,6 @@ h3, h4 { font-size: clamp(22px, 1.75vw, 29px); letter-spacing: -.025em; }
 .proof-grid strong { color: var(--gold); font: 600 13px var(--mono); }
 .proof-grid li button:is([aria-pressed=true],:hover) { background: #ffffff1c; border-radius: 8px; }
 @media (max-width: 820px) {
-  #hospital-switch a:nth-child(3) { margin-left: 0; }
-  #hospital-switch a { font-size: 12px; padding: 8px 7px; }
   .proof-grid { grid-template-columns: 1fr; }
   .proof-grid ol { max-height: 30vh; }
 }

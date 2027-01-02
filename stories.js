@@ -160,18 +160,18 @@ const highlights = {
 const visits = [
   {
     film: 'patient36',
-    name: ['36 号 · 导诊车 E2', 'Patient 36 · E2'],
+    name: ['成年患者 · 导诊车 E2', 'Adult patient · E2'],
     title: ['刷卡成功之后，患者掉队了', 'A check-in succeeds, but the patient falls behind'],
-    text: ['CT 就诊后，E2 在内科第一次刷卡失败。它向内移动了 1.523 米，272 秒时拿到第二科凭条。后来 E2 驶离，36 号仍在门边。464 秒，系统返回「患者未跟上，不能交接」。',
-      'After CT, the first check-in at internal medicine failed. E2 moved 1.523 m farther inside and received the second slip at 272 s. It later drove away while patient 36 stayed by the door. At 464 s the handoff was refused.'],
+    text: ['CT 就诊后，E2 在内科第一次刷卡失败。它向内移动了 1.523 米，272 秒时拿到第二科凭条。后来 E2 驶离，患者仍在门边。464 秒，系统返回「患者未跟上，不能交接」。',
+      'After CT, the first check-in at internal medicine failed. E2 moved 1.523 m farther inside and received the second slip at 272 s. It later drove away while the patient stayed by the door. At 464 s the handoff was refused.'],
     cues: [[0, '问讯接驳', 'Intake'], [12, '进入 CT', 'CT'], [22, '刷卡失败', 'Failed scan'], [24, '向内调整', 'Reposition'], [34, '人车分离', 'Separation'], [46, '交接被拒', 'Refusal']]
   },
   {
     film: 'patient41',
-    name: ['41 号 · 导诊车 E3', 'Patient 41 · E3'],
+    name: ['成年患者 · 导诊车 E3', 'Adult patient · E3'],
     title: ['两次就诊完成，车仍困在门口', 'Two visits complete, one doorway unresolved'],
-    text: ['超声室内，E3 三次请 41 号靠边等候，这一版行人不会按口头请求侧移。224 秒时两科就诊完成，随后 E3 在内科门口反复调整。末段多次出现接触记录，始终没能到药房。',
-      'In ultrasound, E3 asked patient 41 to step aside three times. Pedestrians in this version could not respond by moving aside. Both visits were complete at 224 s. Repeated contact at the last doorway kept E3 from reaching the pharmacy.'],
+    text: ['超声室内，E3 三次请患者靠边等候，这一版行人不会按口头请求侧移。224 秒时两科就诊完成，随后 E3 在内科门口反复调整。末段多次出现接触记录，始终没能到药房。',
+      'In ultrasound, E3 asked the patient to step aside three times. Pedestrians in this version could not respond by moving aside. Both visits were complete at 224 s. Repeated contact at the last doorway kept E3 from reaching the pharmacy.'],
     cues: [[0, '问讯接驳', 'Intake'], [10, '超声候诊', 'Ultrasound'], [18, '请求让路', 'Request'], [31, '第二科完成', 'Second slip'], [37, '困在门口', 'Doorway']]
   }
 ];
@@ -272,8 +272,8 @@ const studies = [
       {
         film: 'delay', label: ['延迟通知', 'Late notice'],
         title: ['药臂知道失败，等候的车知道吗？', 'The arm knew. Did the queue?'],
-        text: ['256 秒，药臂 P 首次读到 17 号签收失败的回执。到 284 秒才第一次广播药盒还要调整。那一轮它已经读到 E2 的追问，不能把这条通知算作主动首报。',
-          'At 256 s, arm P first saw that patient 17’s receipt had failed. It did not broadcast the need to adjust the box until 284 s. By then it had received E2’s inquiry, so this was not an unsolicited alert.'],
+        text: ['256 秒，药臂 P 首次读到老年患者签收失败的回执。到 284 秒才第一次广播药盒还要调整。那一轮它已经读到 E2 的追问，不能把这条通知算作主动首报。',
+          'At 256 s, arm P first saw that the older patient’s receipt had failed. It did not broadcast the need to adjust the box until 284 s. By then it had received E2’s inquiry, so this was not an unsolicited alert.'],
         metric: ['28 s', '4 s'],
         meaning: [['读到失败至首次广播', 'Failure read to first broadcast'], ['广播至 E2 收到', 'Broadcast to E2 receiving it']],
         source: 'Sol 6.2 Medium · 276–292 s',
